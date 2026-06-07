@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ансельмо Джованни — Лист Персонажа</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{--bg:#080606;--bg2:#110e0c;--card:#161210;--card-hover:#1e1916;--border:#2e2420;--text:#d8ccb8;--text-muted:#8a7d6a;--blood:#8b1a1a;--blood-glow:#c02020;--gold:#c9a84c;--gold-dim:#7a6a34;--bone:#e0d5c0}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Cormorant Garamond',serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.bg-atmosphere{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 80% 60% at 20% 30%,rgba(139,26,26,.06) 0%,transparent 70%),radial-gradient(ellipse 60% 80% at 80% 70%,rgba(139,26,26,.04) 0%,transparent 70%),radial-gradient(ellipse 100% 100% at 50% 50%,rgba(20,14,10,1) 0%,var(--bg) 100%)}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 70% 70% at 50% 50%,transparent 0%,rgba(0,0,0,.7) 100%)}
+#particles-canvas{position:fixed;inset:0;z-index:2;pointer-events:none}
+@keyframes bloodPulse{0%,100%{opacity:.03}50%{opacity:.07}}
+.blood-pulse{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 40% 30% at 30% 20%,rgba(139,26,26,.15) 0%,transparent 70%);animation:bloodPulse 8s ease-in-out infinite}
+
+.loader{position:fixed;inset:0;z-index:10000;background:#050303;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1s ease,visibility 1s ease}
+.loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loader-name{font-family:'Playfair Display',serif;font-size:clamp(2rem,6vw,4.5rem);font-weight:900;color:var(--blood);letter-spacing:.3em;text-transform:uppercase;opacity:0;transform:translateY(20px);animation:loaderReveal 1.5s ease .3s forwards}
+.loader-clan{font-family:'Cormorant Garamond',serif;font-size:clamp(.8rem,2vw,1.2rem);color:var(--gold-dim);letter-spacing:.5em;text-transform:uppercase;margin-top:1rem;opacity:0;animation:loaderReveal 1.5s ease .8s forwards}
+@keyframes loaderReveal{to{opacity:1;transform:translateY(0)}}
+.loader-line{width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--blood),transparent);margin-top:2rem;opacity:0;animation:loaderReveal 1s ease 1.2s forwards}
+
+.main-wrap{position:relative;z-index:5;max-width:1100px;margin:0 auto;padding:0 1.5rem}
+.hero{display:flex;gap:3rem;align-items:center;padding:5rem 0 2rem;opacity:0;transform:translateY(30px);transition:all 1.2s cubic-bezier(.23,1,.32,1)}
+.hero.visible{opacity:1;transform:translateY(0)}
+@media(max-width:768px){.hero{flex-direction:column;text-align:center;gap:2rem;padding-top:3rem}}
+
+.portrait-frame{position:relative;flex-shrink:0;width:280px;height:380px}
+.portrait-frame::before{content:'';position:absolute;inset:-8px;border:1px solid var(--gold-dim);pointer-events:none}
+.portrait-frame::after{content:'';position:absolute;inset:-4px;border:1px solid rgba(139,26,26,.4);pointer-events:none}
+.corner-ornament{position:absolute;width:20px;height:20px;border-color:var(--gold);border-style:solid}
+.corner-ornament.tl{top:-12px;left:-12px;border-width:2px 0 0 2px}
+.corner-ornament.tr{top:-12px;right:-12px;border-width:2px 2px 0 0}
+.corner-ornament.bl{bottom:-12px;left:-12px;border-width:0 0 2px 2px}
+.corner-ornament.br{bottom:-12px;right:-12px;border-width:0 2px 2px 0}
+.portrait-img{width:100%;height:100%;object-fit:cover;filter:saturate(.6) contrast(1.1) brightness(.9);transition:filter .6s ease}
+.portrait-frame:hover .portrait-img{filter:saturate(.8) contrast(1.15) brightness(.95)}
+.portrait-glow{position:absolute;inset:-30px;background:radial-gradient(ellipse at center,rgba(139,26,26,.12) 0%,transparent 70%);z-index:-1;animation:portraitGlow 6s ease-in-out infinite}
+@keyframes portraitGlow{0%,100%{opacity:.5}50%{opacity:1}}
+
+.hero-info{flex:1}
+.hero-name{font-family:'Playfair Display',serif;font-size:clamp(2.5rem,5vw,4rem);font-weight:900;color:var(--bone);letter-spacing:.08em;line-height:1.1;text-shadow:0 0 40px rgba(139,26,26,.3)}
+.hero-subtitle{font-size:1.1rem;color:var(--gold-dim);letter-spacing:.25em;text-transform:uppercase;margin-top:.5rem;font-weight:600}
+.hero-quote{font-style:italic;color:var(--text-muted);margin-top:1.5rem;font-size:1.15rem;line-height:1.7;border-left:2px solid var(--blood);padding-left:1.2rem}
+
+.ornament{display:flex;align-items:center;gap:16px;margin:2.5rem 0}
+.ornament-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent)}
+.ornament-diamond{color:var(--gold);font-size:.6rem;flex-shrink:0}
+
+.tab-nav{display:flex;gap:0;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;background:rgba(8,6,6,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);overflow-x:auto;scrollbar-width:none}
+.tab-nav::-webkit-scrollbar{display:none}
+.tab-btn{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);background:none;border:none;padding:1rem 1.5rem;cursor:pointer;position:relative;white-space:nowrap;transition:color .4s ease}
+.tab-btn::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--blood);transform:scaleX(0);transition:transform .4s cubic-bezier(.23,1,.32,1)}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--gold)}
+.tab-btn.active::after{transform:scaleX(1)}
+
+.tab-panel{display:none;padding:2.5rem 0;opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.tab-panel.active{display:block}
+.tab-panel.visible{opacity:1;transform:translateY(0)}
+
+.card{background:var(--card);border:1px solid var(--border);padding:1.8rem;position:relative;overflow:hidden;transition:border-color .4s ease,transform .3s ease}
+.card:hover{border-color:var(--gold-dim);transform:translateY(-2px)}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--blood),var(--gold-dim),var(--blood));opacity:0;transition:opacity .4s ease}
+.card:hover::before{opacity:1}
+.card-title{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--bone);margin-bottom:1rem}
+
+.dots{display:inline-flex;gap:5px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;transition:all .3s ease}
+.dot.filled{background:var(--blood);box-shadow:0 0 6px rgba(139,26,26,.5)}
+.dot.empty{border:1px solid var(--text-muted);background:transparent}
+
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1.5rem}
+.info-item{padding:1.2rem;background:rgba(22,18,16,.6);border:1px solid var(--border);transition:all .3s ease}
+.info-item:hover{border-color:var(--blood);background:rgba(30,22,18,.8)}
+.info-label{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.4rem}
+.info-value{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--bone)}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem}
+.section-title{font-family:'Playfair Display',serif;font-size:.85rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--blood);margin-bottom:.8rem;margin-top:1.5rem;padding-bottom:.4rem;border-bottom:1px solid rgba(139,26,26,.3)}
+.section-title:first-child{margin-top:0}
+.attr-row{display:flex;align-items:center;justify-content:space-between;padding:.4rem 0;border-bottom:1px solid rgba(46,36,32,.2)}
+.attr-row:last-child{border-bottom:none}
+.attr-name{font-size:.92rem;color:var(--text-muted);min-width:170px}
+.attr-name.has-val{color:var(--text)}
+.attr-name.zero-val{color:rgba(138,125,106,.45)}
+.attr-dots{display:flex;gap:5px}
+.attr-dot{width:9px;height:9px;border-radius:50%;transition:all .3s ease}
+.attr-dot.filled{background:var(--gold);box-shadow:0 0 4px rgba(201,168,76,.3)}
+.attr-dot.empty{border:1px solid rgba(138,125,106,.3)}
+
+.path-bar{height:8px;background:rgba(46,36,32,.5);position:relative;overflow:hidden;margin-top:.5rem}
+.path-fill{height:100%;background:linear-gradient(90deg,var(--blood),var(--gold-dim));transition:width 1.5s cubic-bezier(.23,1,.32,1);width:0}
+
+.discipline-card{background:var(--card);border:1px solid var(--border);margin-bottom:1rem;overflow:hidden;transition:border-color .4s ease}
+.discipline-card:hover{border-color:var(--gold-dim)}
+.discipline-header{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 1.5rem;cursor:pointer;user-select:none;transition:background .3s ease}
+.discipline-header:hover{background:var(--card-hover)}
+.discipline-name{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--bone)}
+.discipline-level{font-size:.8rem;color:var(--gold-dim);letter-spacing:.15em;text-transform:uppercase;margin-top:.2rem}
+.disc-chevron{color:var(--text-muted);transition:transform .4s ease;font-size:.9rem}
+.discipline-card.open .disc-chevron{transform:rotate(180deg)}
+.discipline-body{max-height:0;overflow:hidden;transition:max-height .6s cubic-bezier(.23,1,.32,1)}
+.discipline-card.open .discipline-body{max-height:800px}
+.discipline-content{padding:0 1.5rem 1.5rem;border-top:1px solid var(--border)}
+.power-level{display:flex;align-items:flex-start;gap:1rem;padding:.8rem 0;border-bottom:1px solid rgba(46,36,32,.5)}
+.power-level:last-child{border-bottom:none}
+.power-dot-indicator{width:8px;height:8px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.power-dot-indicator.owned{background:var(--blood);box-shadow:0 0 6px rgba(139,26,26,.5)}
+.power-dot-indicator.locked{border:1px solid var(--text-muted)}
+.power-name{font-weight:700;color:var(--bone);font-size:1rem}
+.power-name.locked{color:var(--text-muted)}
+.power-desc{font-size:.9rem;color:var(--text-muted);line-height:1.6;margin-top:.2rem}
+
+.dice-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(139,26,26,.2);border:1px solid var(--blood);color:var(--blood-glow);font-family:'Cormorant Garamond',serif;font-size:.85rem;font-weight:600;letter-spacing:.1em;padding:.4rem .9rem;cursor:pointer;transition:all .3s ease;margin-top:.8rem}
+.dice-btn:hover{background:rgba(139,26,26,.35);color:#e04040;transform:translateY(-1px)}
+.dice-result{display:inline-flex;flex-wrap:wrap;gap:4px;margin-top:.6rem;min-height:28px}
+.dice-single{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;border-radius:3px;animation:diceAppear .3s ease backwards}
+.dice-single.success{background:rgba(139,26,26,.3);color:var(--blood-glow);border:1px solid var(--blood)}
+.dice-single.fail{background:rgba(80,70,60,.2);color:var(--text-muted);border:1px solid var(--border)}
+.dice-summary{font-size:.85rem;color:var(--gold);margin-top:.4rem;font-weight:600;width:100%}
+@keyframes diceAppear{from{opacity:0;transform:scale(.5) rotate(180deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+
+.chapter-block{margin-bottom:2rem;border:1px solid var(--border);overflow:hidden;transition:border-color .4s ease}
+.chapter-block:hover{border-color:var(--gold-dim)}
+.chapter-header{display:flex;align-items:center;gap:1rem;padding:1.5rem;cursor:pointer;background:var(--card);user-select:none;transition:background .3s ease}
+.chapter-header:hover{background:var(--card-hover)}
+.chapter-num{font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:900;color:var(--blood);line-height:1;flex-shrink:0;min-width:50px}
+.chapter-title-wrap{flex:1}
+.chapter-title{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--bone)}
+.chapter-dates{font-size:.85rem;color:var(--gold-dim);margin-top:.2rem;letter-spacing:.1em}
+.chapter-chevron{color:var(--text-muted);transition:transform .4s ease;font-size:.9rem}
+.chapter-block.open .chapter-chevron{transform:rotate(180deg)}
+.chapter-body{max-height:0;overflow:hidden;transition:max-height .8s cubic-bezier(.23,1,.32,1)}
+.chapter-block.open .chapter-body{max-height:3000px}
+.chapter-image{width:100%;height:220px;object-fit:cover;filter:saturate(.35) contrast(1.15) brightness(.55);border-bottom:1px solid var(--border);transition:filter .6s ease}
+.chapter-block.open .chapter-image{filter:saturate(.5) contrast(1.1) brightness(.65)}
+.chapter-text{padding:1.5rem;font-size:1.1rem;line-height:1.9;color:var(--text);background:var(--card)}
+.chapter-text p{margin-bottom:1rem}
+.chapter-text p:last-child{margin-bottom:0}
+
+.connection-card{display:flex;gap:1.5rem;align-items:flex-start;padding:1.5rem;background:var(--card);border:1px solid var(--border);margin-bottom:1rem;transition:all .4s ease}
+.connection-card:hover{border-color:var(--gold-dim);transform:translateX(4px)}
+.connection-icon{width:50px;height:50px;display:flex;align-items:center;justify-content:center;border:1px solid var(--blood);color:var(--blood-glow);font-size:1.2rem;flex-shrink:0;background:rgba(139,26,26,.08)}
+.connection-name{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--bone)}
+.connection-role{font-size:.8rem;color:var(--gold-dim);letter-spacing:.15em;text-transform:uppercase;margin-top:.2rem}
+.connection-desc{font-size:.95rem;color:var(--text-muted);line-height:1.7;margin-top:.5rem}
+
+.xp-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(201,168,76,.1);border:1px solid var(--gold-dim);color:var(--gold);font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;padding:.5rem 1.2rem;letter-spacing:.05em}
+
+footer{text-align:center;padding:3rem 0 2rem;color:var(--text-muted);font-size:.85rem;letter-spacing:.15em;border-top:1px solid var(--border);margin-top:3rem}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--gold-dim)}
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--card);border:1px solid var(--blood);color:var(--text);padding:1rem 1.5rem;font-size:.95rem;z-index:10000;transform:translateY(100px);opacity:0;transition:all .5s ease;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+
+.music-player{
+  background:var(--card);
+  border:1px solid var(--border);
+  padding:1.4rem;
+  margin-bottom:2rem;
+  position:relative;
+}
+
+.music-player::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:2px;
+  background:linear-gradient(
+      90deg,
+      var(--blood),
+      var(--gold-dim),
+      var(--blood)
+  );
+}
+
+.music-header{
+  display:flex;
+  align-items:center;
+  gap:.8rem;
+  color:var(--bone);
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem;
+  margin-bottom:1rem;
+}
+
+.music-header i{
+  color:var(--blood-glow);
+}
+
+.player-controls{
+  display:flex;
+  align-items:center;
+  gap:.8rem;
+}
+
+.player-btn{
+  width:42px;
+  height:42px;
+  border:1px solid var(--blood);
+  background:rgba(139,26,26,.15);
+  color:var(--blood-glow);
+  cursor:pointer;
+}
+
+.player-controls span{
+  min-width:45px;
+  text-align:center;
+  color:var(--gold);
+}
+
+#seekBar{
+  flex:1;
+}
+
+#seekBar,
+#volumeBar{
+  appearance:none;
+  height:5px;
+  background:rgba(46,36,32,.8);
+}
+
+#seekBar::-webkit-slider-thumb,
+#volumeBar::-webkit-slider-thumb{
+  appearance:none;
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background:var(--gold);
+  cursor:pointer;
+}
+
+.volume-row{
+  display:flex;
+  align-items:center;
+  gap:.8rem;
+  margin-top:1rem;
+  color:var(--gold);
+}
+
+@media(max-width:640px){
+  .portrait-frame{width:200px;height:270px}
+  .tab-btn{padding:.8rem 1rem;font-size:.85rem}
+  .info-grid{grid-template-columns:1fr 1fr}
+  .connection-card{flex-direction:column}
+  .chapter-num{font-size:2rem;min-width:40px}
+  .stats-grid{grid-template-columns:1fr}
+  .attr-name{min-width:130px;font-size:.85rem}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader">
+  <div class="loader-name">Ансельмо</div>
+  <div class="loader-line"></div>
+  <div class="loader-clan">Клан Джованни</div>
+</div>
+
+<div class="bg-atmosphere"></div>
+<div class="blood-pulse"></div>
+<div class="vignette"></div>
+<canvas id="particles-canvas"></canvas>
+
+<div class="main-wrap">
+
+  <header class="hero" id="hero">
+    <div class="portrait-frame">
+      <div class="portrait-glow"></div>
+      <div class="corner-ornament tl"></div>
+      <div class="corner-ornament tr"></div>
+      <div class="corner-ornament bl"></div>
+      <div class="corner-ornament br"></div>
+      <img class="portrait-img" src="https://z-cdn-media.chatglm.cn/files/3033325f-73d2-4008-ad01-e8bde23042c7.png?auth_key=1880785595-bbf71d6d41cf44a8b143ced001081578-0-ab9ff8e590bee386055d477db279a301" alt="Портрет Ансельмо Джованни">
+    </div>
+    <div class="hero-info">
+      <h1 class="hero-name">Ансельмо</h1>
+      <div class="hero-subtitle">Клан Джованни &middot; Десятое Поколение</div>
+      <blockquote class="hero-quote">Смерть — не конец, а лишь чертёж, который нужно научиться читать.</blockquote>
+    </div>
+  </header>
+
+  <div class="ornament"><div class="ornament-line"></div><div class="ornament-diamond">&#9670;</div><div class="ornament-line"></div></div>
+
+<div class="music-player">
+    <div class="music-header">
+        <i class="fa-solid fa-music"></i>
+        <span>Реквием Саванны</span>
+    </div>
+
+    <audio id="bgMusic" loop preload="metadata">
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="player-controls">
+        <button id="playPauseBtn" class="player-btn">
+            <i class="fa-solid fa-play"></i>
+        </button>
+
+        <span id="currentTime">0:00</span>
+
+        <input type="range" id="seekBar" min="0" max="100" value="0">
+
+        <span id="duration">0:00</span>
+    </div>
+
+    <div class="volume-row">
+        <i class="fa-solid fa-volume-low"></i>
+
+        <input type="range" id="volumeBar" min="0" max="100" value="50">
+
+        <i class="fa-solid fa-volume-high"></i>
+    </div>
+</div>
+
+<nav class="tab-nav" role="tablist" aria-label="Разделы персонажа">
+    <button class="tab-btn active" data-tab="dossier" role="tab" aria-selected="true">Досье</button>
+    <button class="tab-btn" data-tab="stats" role="tab" aria-selected="false">Характеристики</button>
+    <button class="tab-btn" data-tab="disciplines" role="tab" aria-selected="false">Дисциплины</button>
+    <button class="tab-btn" data-tab="chronicle" role="tab" aria-selected="false">Хроника</button>
+    <button class="tab-btn" data-tab="connections" role="tab" aria-selected="false">Связи</button>
+  </nav>
+
+  <!-- ===== ДОСЬЕ ===== -->
+  <section class="tab-panel active" id="tab-dossier" role="tabpanel">
+    <div class="info-grid">
+      <div class="info-item"><div class="info-label">Имя</div><div class="info-value">Ансельмо</div></div>
+      <div class="info-item"><div class="info-label">Клан</div><div class="info-value">Джованни</div></div>
+      <div class="info-item"><div class="info-label">Поколение</div><div class="info-value">10-е</div></div>
+      <div class="info-item"><div class="info-label">Натура</div><div class="info-value">Ловкач</div></div>
+      <div class="info-item"><div class="info-label">Маска</div><div class="info-value">Архитектор</div></div>
+      <div class="info-item"><div class="info-label">Сир</div><div class="info-value">Донателло Джованни</div></div>
+      <div class="info-item"><div class="info-label">Дата становления</div><div class="info-value">1970</div></div>
+      <div class="info-item"><div class="info-label">Путь</div><div class="info-value">Путь Костей</div></div>
+      <div class="info-item"><div class="info-label">Концепт</div><div class="info-value">Оккультный исследователь</div></div>
+    </div>
+    <div class="ornament"><div class="ornament-line"></div><div class="ornament-diamond">&#9670;</div><div class="ornament-line"></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span class="card-title" style="margin-bottom:0">Путь Костей</span>
+          <span style="color:var(--gold);font-weight:700;font-size:1.1rem">5 / 10</span>
+        </div>
+        <div class="path-bar"><div class="path-fill" data-width="50"></div></div>
+        <div style="font-size:.8rem;color:var(--text-muted);margin-top:.5rem">Отринул Человечность, следует философии смерти как инструмента познания</div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span class="card-title" style="margin-bottom:0">Сила Воли</span>
+          <span style="color:var(--gold);font-weight:700;font-size:1.1rem">7 / 10</span>
+        </div>
+        <div class="path-bar"><div class="path-fill" data-width="70" style="background:linear-gradient(90deg,var(--gold-dim),var(--gold))"></div></div>
+        <div style="font-size:.8rem;color:var(--text-muted);margin-top:.5rem">Ледяное спокойствие и непоколебимая решимость исследователя</div>
+      </div>
+    </div>
+    <div style="margin-top:1.5rem;display:flex;gap:1.5rem;align-items:center;justify-content:center;">
+      <div class="xp-badge"><i class="fa-solid fa-star" style="font-size:.8rem"></i> Опыт: 4</div>
+    </div>
+  </section>
+
+  <!-- ===== ХАРАКТЕРИСТИКИ ===== -->
+  <section class="tab-panel" id="tab-stats" role="tabpanel">
+    <div class="stats-grid">
+
+      <!-- Левая колонка -->
+      <div class="card">
+        <div class="section-title">Физические</div>
+        <div class="attr-row"><span class="attr-name has-val">Сила</span><div class="attr-dots" data-val="1" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Ловкость</span><div class="attr-dots" data-val="4" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Выносливость</span><div class="attr-dots" data-val="3" data-max="5"></div></div>
+
+        <div class="section-title">Социальные</div>
+        <div class="attr-row"><span class="attr-name has-val">Обаяние</span><div class="attr-dots" data-val="2" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Манипуляция</span><div class="attr-dots" data-val="4" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Привлекательность</span><div class="attr-dots" data-val="1" data-max="5"></div></div>
+
+        <div class="section-title">Ментальные</div>
+        <div class="attr-row"><span class="attr-name has-val">Восприятие</span><div class="attr-dots" data-val="4" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Интеллект</span><div class="attr-dots" data-val="5" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Смекалка</span><div class="attr-dots" data-val="2" data-max="5"></div></div>
+
+        <div class="section-title">Добродетели</div>
+        <div class="attr-row"><span class="attr-name has-val">Решимость</span><div class="attr-dots" data-val="3" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Самоконтроль</span><div class="attr-dots" data-val="3" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Смелость</span><div class="attr-dots" data-val="2" data-max="5"></div></div>
+
+        <div class="section-title">Дополнения</div>
+        <div class="attr-row"><span class="attr-name has-val">Статус (Джованни)</span><div class="attr-dots" data-val="2" data-max="5"></div></div>
+      </div>
+
+      <!-- Правая колонка: Способности -->
+      <div class="card">
+
+        <div class="section-title">Таланты</div>
+        <div class="attr-row"><span class="attr-name zero-val">Атлетика</span><div class="attr-dots" data-val="0" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Бдительность</span><div class="attr-dots" data-val="1" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name zero-val">Драка</span><div class="attr-dots" data-val="0" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Запугивание</span><div class="attr-dots" data-val="2" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Красноречие</span><div class="attr-dots" data-val="2" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name zero-val">Лидерство</span><div class="attr-dots" data-val="0" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name zero-val">Уличное чутьё</span><div class="attr-dots" data-val="0" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Хитрость</span><div class="attr-dots" data-val="3" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Шестое чувство</span><div class="attr-dots" data-val="3" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Эмпатия</span><div class="attr-dots" data-val="3" data-max="5"></div></div>
+
+        <div class="section-title">Навыки</div>
+        <div class="attr-row"><span class="attr-name has-val">Вождение</span><div class="attr-dots" data-val="1" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name zero-val">Воровство</span><div class="attr-dots" data-val="0" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name zero-val">Выживание</span><div class="attr-dots" data-val="0" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name zero-val">Исполнение</span><div class="attr-dots" data-val="0" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name zero-val">Обращение с животными</span><div class="attr-dots" data-val="0" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Ремесло</span><div class="attr-dots" data-val="1" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Скрытность</span><div class="attr-dots" data-val="1" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Стрельба</span><div class="attr-dots" data-val="1" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name zero-val">Фехтование</span><div class="attr-dots" data-val="0" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Этикет</span><div class="attr-dots" data-val="1" data-max="5"></div></div>
+
+        <div class="section-title">Знания</div>
+        <div class="attr-row"><span class="attr-name has-val">Гуманитарные науки</span><div class="attr-dots" data-val="1" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Естественные науки</span><div class="attr-dots" data-val="1" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Законы</span><div class="attr-dots" data-val="1" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Информатика</span><div class="attr-dots" data-val="1" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Медицина</span><div class="attr-dots" data-val="3" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Оккультизм</span><div class="attr-dots" data-val="4" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name zero-val">Политика</span><div class="attr-dots" data-val="0" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name has-val">Расследование</span><div class="attr-dots" data-val="3" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name zero-val">Финансы</span><div class="attr-dots" data-val="0" data-max="5"></div></div>
+        <div class="attr-row"><span class="attr-name zero-val">Электроника</span><div class="attr-dots" data-val="0" data-max="5"></div></div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ДИСЦИПЛИНЫ ===== -->
+  <section class="tab-panel" id="tab-disciplines" role="tabpanel">
+
+    <div class="discipline-card" data-disc="dominate">
+      <div class="discipline-header" onclick="toggleDiscipline(this)">
+        <div>
+          <div class="discipline-name">Доминирование</div>
+          <div class="discipline-level">Уровень 2 &middot; Манипуляция + Доминирование</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:1rem">
+          <div class="dots"><span class="dot filled"></span><span class="dot filled"></span><span class="dot empty"></span><span class="dot empty"></span><span class="dot empty"></span></div>
+          <i class="fa-solid fa-chevron-down disc-chevron"></i>
+        </div>
+      </div>
+      <div class="discipline-body">
+        <div class="discipline-content">
+          <div class="power-level"><div class="power-dot-indicator owned"></div><div><div class="power-name">Команда</div><div class="power-desc">Одно слово-приказ, которому цель обязана подчиниться. Слово должно быть однозначным — «Стой», «Молчи», «Беги».</div></div></div>
+          <div class="power-level"><div class="power-dot-indicator owned"></div><div><div class="power-name">Месмеризм</div><div class="power-desc">Внедрение команды в разум жертвы через зрительный контакт. Команда может быть отложенной и сработать при определённом условии.</div></div></div>
+          <div class="power-level"><div class="power-dot-indicator locked"></div><div><div class="power-name locked">Забвение разума</div><div class="power-desc">Стирание воспоминаний или переписывание участков памяти жертвы.</div></div></div>
+          <div class="power-level"><div class="power-dot-indicator locked"></div><div><div class="power-name locked">Обусловливание</div><div class="power-desc">Долгосрочная ментальная привязка жертвы к воле каинита.</div></div></div>
+          <div class="power-level"><div class="power-dot-indicator locked"></div><div><div class="power-name locked">Владение</div><div class="power-desc">Полный контроль над телом смертного, вытесняя его собственное сознание.</div></div></div>
+          <button class="dice-btn" onclick="rollDice(6,this)"><i class="fa-solid fa-dice"></i> Бросить кости (6)</button>
+          <div class="dice-result"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="discipline-card" data-disc="auspex">
+      <div class="discipline-header" onclick="toggleDiscipline(this)">
+        <div>
+          <div class="discipline-name">Ясновидение</div>
+          <div class="discipline-level">Уровень 1 &middot; Восприятие + Ясновидение</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:1rem">
+          <div class="dots"><span class="dot filled"></span><span class="dot empty"></span><span class="dot empty"></span><span class="dot empty"></span><span class="dot empty"></span></div>
+          <i class="fa-solid fa-chevron-down disc-chevron"></i>
+        </div>
+      </div>
+      <div class="discipline-body">
+        <div class="discipline-content">
+          <div class="power-level"><div class="power-dot-indicator owned"></div><div><div class="power-name">Обострение чувств</div><div class="power-desc">Резкое усиление всех органов чувств. Позволяет замечать то, что скрыто от обычного восприятия.</div></div></div>
+          <div class="power-level"><div class="power-dot-indicator locked"></div><div><div class="power-name locked">Восприятие ауры</div><div class="power-desc">Способность видеть ауру живых существ — их эмоции, природу, признаки сверхъестественного.</div></div></div>
+          <div class="power-level"><div class="power-dot-indicator locked"></div><div><div class="power-name locked">Прикосновение духа</div><div class="power-desc">Взаимодействие с призраками и духами, находящимися поблизости.</div></div></div>
+          <div class="power-level"><div class="power-dot-indicator locked"></div><div><div class="power-name locked">Телепатия</div><div class="power-desc">Чтение мыслей на расстоянии и установление ментального контакта.</div></div></div>
+          <div class="power-level"><div class="power-dot-indicator locked"></div><div><div class="power-name locked">Проекция разума</div><div class="power-desc">Отделение сознания от тела и перемещение в астральном плане.</div></div></div>
+          <button class="dice-btn" onclick="rollDice(6,this)"><i class="fa-solid fa-dice"></i> Бросить кости (6)</button>
+          <div class="dice-result"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="discipline-card" data-disc="necromancy">
+      <div class="discipline-header" onclick="toggleDiscipline(this)">
+        <div>
+          <div class="discipline-name">Некромантия</div>
+          <div class="discipline-level">Уровень 5 &middot; Сила Воли + Некромантия</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:1rem">
+          <div class="dots"><span class="dot filled"></span><span class="dot filled"></span><span class="dot filled"></span><span class="dot filled"></span><span class="dot filled"></span></div>
+          <i class="fa-solid fa-chevron-down disc-chevron"></i>
+        </div>
+      </div>
+      <div class="discipline-body">
+        <div class="discipline-content">
+          <div style="margin-bottom:1.2rem;padding:.8rem;background:rgba(139,26,26,.08);border-left:2px solid var(--blood)">
+            <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--bone)">Путь Склепа &mdash; 5</div>
+            <div style="font-size:.85rem;color:var(--text-muted);margin-top:.3rem">Основной путь некромантии Ансельмо. Владение в совершенстве.</div>
+          </div>
+          <div class="power-level"><div class="power-dot-indicator owned"></div><div><div class="power-name">Взгляд незрячих</div><div class="power-desc">Позволяет видеть призраков и потусторонние феномены. Для Ансельмо — продолжение врождённой чувствительности, отточенной до совершенства.</div></div></div>
+          <div class="power-level"><div class="power-dot-indicator owned"></div><div><div class="power-name">Зов могилы</div><div class="power-desc">Призыв духа из Подземного мира. Именно этот ритуал Ансельмо провёл на берегах Изонцо.</div></div></div>
+          <div class="power-level"><div class="power-dot-indicator owned"></div><div><div class="power-name">Рабская власть</div><div class="power-desc">Принуждение призванного духа к повиновению. Преодоление сопротивления воли призрака.</div></div></div>
+          <div class="power-level"><div class="power-dot-indicator owned"></div><div><div class="power-name">Призрачная темница</div><div class="power-desc">Привязка духа к месту или предмету, превращая его в стража или наблюдателя.</div></div></div>
+          <div class="power-level"><div class="power-dot-indicator owned"></div><div><div class="power-name">Теневая скорлупа</div><div class="power-desc">Вселение духа в тело — живое или мёртвое. Вершина мастерства Пути Склепа.</div></div></div>
+          <button class="dice-btn" onclick="rollDice(12,this)"><i class="fa-solid fa-dice"></i> Бросить кости (12)</button>
+          <div class="dice-result"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ХРОНИКА ===== -->
+  <section class="tab-panel" id="tab-chronicle" role="tabpanel">
+
+    <div class="chapter-block" data-chapter="1">
+      <div class="chapter-header" onclick="toggleChapter(this)">
+        <div class="chapter-num">I</div>
+        <div class="chapter-title-wrap">
+          <div class="chapter-title">Тень рождения и проклятие крови</div>
+          <div class="chapter-dates">1939 &ndash; 1955</div>
+        </div>
+        <i class="fa-solid fa-chevron-down chapter-chevron"></i>
+      </div>
+      <div class="chapter-body">
+        <img class="chapter-image" src="https://z-cdn-media.chatglm.cn/files/4139c037-4a7a-4fa9-a9fb-375af2a52bd4.png?auth_key=1880786386-7060aa9ba44b482d876f9b099c36901d-0-02d69b7fa7f6d2e58a1f62ce29d0c5db" alt="Готическая архитектура" loading="lazy">
+        <div class="chapter-text">
+          <p>Ансельмо родился в Нью-Йорке в 1939 году, когда мир стоял на пороге новой великой бойни. Его родители были набожными эмигрантами первой волны, осевшими в Бруклине и усердно работавшими на благо разрастающегося синдиката Джованни. Однако сам мальчик с первых дней жизни отличался от других детей. В то время как его братья и кузены обладали живым южно-итальянским темпераментом, Ансельмо рос пугающе тихим, бледным и отстранённым.</p>
+          <p>Причиной тому была кровь — редкая оккультная мутация, характерная для ревенантов семьи Джованни. Для Ансельмо Саванна (завеса между мирами живых и мёртвых) никогда не была плотной стеной. С раннего детства он страдал от странных приступов лихорадки, во время которых видел то, чего не замечали другие: за спинами смеющихся родственников на семейных ужинах всегда стояли серые, истощающиеся силуэты предков; в углах комнат клубился холод, а старые вековые дома Бруклина буквально стонали от эха прошлых смертей.</p>
+          <p>Пока сверстники играли на улицах, Ансельмо тянулся к уединению. Его истинной страстью стала не невинная детская явь, а геометрия заброшенных мест, тишина склепов и механика увядания. Он часами мог наблюдать, как умирает сорванный цветок или как засыхает пойманное насекомое. Местные священники крестились при виде мальчика, считая его одержимым, но старшие члены семьи Джованни, тайно присматривающие за молодым поколением, понимали: в Бруклине растёт Истинный Некромант, чьё восприятие смерти лишено человеческого страха.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="chapter-block" data-chapter="2">
+      <div class="chapter-header" onclick="toggleChapter(this)">
+        <div class="chapter-num">II</div>
+        <div class="chapter-title-wrap">
+          <div class="chapter-title">Паломничество к кровавым водам Изонцо</div>
+          <div class="chapter-dates">1956 &ndash; 1962</div>
+        </div>
+        <i class="fa-solid fa-chevron-down chapter-chevron"></i>
+      </div>
+      <div class="chapter-body">
+        <img class="chapter-image" src="https://z-cdn-media.chatglm.cn/files/144af654-f1af-4f36-946f-0dc588a2ee66.png?auth_key=1880786386-72666df4afd54a279121f252a21786b6-0-db0a4f8854a2d343d25468b20735ce6c" alt="Ледяные склоны Альп" loading="lazy">
+        <div class="chapter-text">
+          <p>К двадцати годам Ансельмо окончательно утвердился в своём амплуа. Родственники использовали его таланты в «семейном бизнесе»: юноша помогал скрывать следы преступлений, работая в подконтрольных моргах, и безошибочно определял, остался ли дух убитого конкурента в камере пыток или покинул этот мир. Но Ансельмо не интересовали примитивные амбиции гангстеров. Он искал систему, фундаментальный закон, по которому функционирует смерть.</p>
+          <p>Ключ к следующему этапу его эволюции обнаружился в подвале старого дома в Little Italy. Перебирая архивы, Ансельмо нашёл дневники своего двоюродного деда Маттео. В 1915 году Маттео, поддавшись глупому романтическому патриотизму, бросил Америку и уплыл воевать за Италию на Первую мировую войну, где бесследно сгинул. Читая его предсмертные письма, Ансельмо ощутил покалывание в крови — дед не упокоился. Его душа кричала где-то на другом конце света.</p>
+          <p>В 1960 году Ансельмо отправляется в паломничество в Европу. Его целью были суровые, ледяные склоны Альп в районе реки Изонцо — место, где в Первую мировую конвейер смерти работал на полную мощность. Оказавшись на заброшенных оборонительных рубежах, среди полуразрушенных дотов и окопов, Ансельмо провёл свой первый масштабный некромантский ритуал. Он использовал старый фамильный перстень Маттео как оккультный якорь.</p>
+          <p>Призрак явился. Но это был не безумный, яростный монстр Забвения. Ужас позиционной войны, где людьми тысячами перемалывало снарядами, лишил Маттео остатков человеческих иллюзий. Он стал хладнокровным, мудрым и печальным созерцателем. Дед и внук нашли друг друга: живой, видевший в смерти науку, и мёртвый, познавший смерть во всём её монументальном величии. Маттео согласился добровольно последовать за Ансельмо обратно в Нью-Йорк, став его глазами и ушами в Подземном мире. Именно во время этого паломничества Ансельмо окончательно отринул Человечность и встал на суровый Путь Костей.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="chapter-block" data-chapter="3">
+      <div class="chapter-header" onclick="toggleChapter(this)">
+        <div class="chapter-num">III</div>
+        <div class="chapter-title-wrap">
+          <div class="chapter-title">Возвращение в Нью-Йорк и становление</div>
+          <div class="chapter-dates">1963 &ndash; 1975</div>
+        </div>
+        <i class="fa-solid fa-chevron-down chapter-chevron"></i>
+      </div>
+      <div class="chapter-body">
+        <img class="chapter-image" src="https://z-cdn-media.chatglm.cn/files/37faf6c8-767c-41c1-a82c-cac2cb5d7065.jpeg?auth_key=1880786790-1aa8a7dd0c2b4e4f82605c488230d920-0-48f9ebede5c88b3afe01b0e066cba474" alt="Ночной Нью-Йорк" loading="lazy">
+        <div class="chapter-text">
+          <p>По возвращении в США Ансельмо уже не был прежним замкнутым юношей. Он превратился в монолитного, уверенного в себе практика. Его ледяное спокойствие, подкреплённое информацией, которую призрак деда Маттео приносил из Саванны, быстро выделило его среди кузенов, тонущих в роскоши, наркотиках и мелких разборках за сферы влияния.</p>
+          <p>Такой редкий феномен не мог укрыться от взора Донателло Джованни — патриарха и безраздельного главы клана в Нью-Йорке. Донателло управлял огромными теневыми потоками мегаполиса, но остро нуждался в надёжных некромантах, чьи мозги не расплавились от вседозволенности и оккультных тайн. Вызвав Ансельмо на личную аудиенцию, Донателло попытался прощупать амбиции молодого человека, ожидая увидеть жажду денег или власти. Вместо этого он столкнулся с немигающим взглядом серых глаз и безупречной, пугающей логикой исследователя Пути Костей. Ансельмо разложил перед сиром структуру душ их главных врагов в городе так, словно читал бухгалтерский отчёт.</p>
+          <p>Донателло понял, что перед ним — идеальный инструмент. В 1970 году он даровал Ансельмо Становление. Процесс Поцелуя лишь закрепил то, что существовало годами: сердце Ансельмо окончательно перестало биться, а его кожа приобрела мертвенно-бледный, нездоровый вид, окончательно превратив его в идеальное продолжение своих некромантских изысканий.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== СВЯЗИ ===== -->
+  <section class="tab-panel" id="tab-connections" role="tabpanel">
+    <div class="connection-card">
+      <div class="connection-icon"><i class="fa-solid fa-crown"></i></div>
+      <div>
+        <div class="connection-name">Донателло Джованни</div>
+        <div class="connection-role">Сир &middot; Патриарх клана в Нью-Йорке</div>
+        <div class="connection-desc">Могущественный старейшина, увидевший в Ансельмо не амбиции, а холодную полезность. Их связь лишена теплоты — это союз расчётливых умов. Донателло обеспечивает ресурсы и защиту; Ансельмо приносит результаты, которые не способен дать ни один другой член семьи.</div>
+      </div>
+    </div>
+    <div class="connection-card">
+      <div class="connection-icon"><i class="fa-solid fa-ghost"></i></div>
+      <div>
+        <div class="connection-name">Маттео</div>
+        <div class="connection-role">Призрак-спутник &middot; Дед</div>
+        <div class="connection-desc">Дух двоюродного деда, павшего на берегах Изонцо в 1915 году. Маттео добровольно последовал за внуком, став его постоянным агентом в Подземном мире. Хладнокровный и мудрый, лишённый иллюзий, он приносит Ансельмо информацию из Саванны и служит этическим камертоном Пути Костей.</div>
+      </div>
+    </div>
+    <div class="connection-card">
+      <div class="connection-icon"><i class="fa-solid fa-building-columns"></i></div>
+      <div>
+        <div class="connection-name">Синдикат Джованни</div>
+        <div class="connection-role">Клан &middot; Финансовая и оккультная империя</div>
+        <div class="connection-desc">Ансельмо занимает уникальную нишу в семейной иерархии. Он не участвует в борьбе за власть, но его некромантские навыки делают его незаменимым. Семья обеспечивает финансирование его исследований и доступ к телам, взамен получая непревзойдённую разведку из мира мёртвых.</div>
+      </div>
+    </div>
+    <div class="connection-card">
+      <div class="connection-icon"><i class="fa-solid fa-skull"></i></div>
+      <div>
+        <div class="connection-name">Подземный мир</div>
+        <div class="connection-role">Область влияния &middot; Некромантская сеть</div>
+        <div class="connection-desc">Благодаря Пути Склепа на уровне 5, Ансельмо располагает обширной сетью призванных и привязанных духов. Призраки-стражи охраняют ключевые объекты семьи, духи-шпионы собирают информацию, а наиболее могущественные призраки служат союзниками в конфликтах с другими сверхъестественными силами.</div>
+      </div>
+    </div>
+    <div class="connection-card">
+      <div class="connection-icon"><i class="fa-solid fa-house-chimney"></i></div>
+      <div>
+        <div class="connection-name">Особняк на Грин-Вуд</div>
+        <div class="connection-role">Убежище &middot; Бруклин</div>
+        <div class="connection-desc">Старый викторианский особняк на окраине кладбища Грин-Вуд. Подвалы переоборудованы в оккультную лабораторию, а стены защищены ритуалами, привязывающими патрульных духов. Место, где Ансельмо ведёт свои исследования и содержит якоря для наиболее ценных призраков.</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="ornament" style="margin-bottom:1.5rem"><div class="ornament-line"></div><div class="ornament-diamond">&#9670;</div><div class="ornament-line"></div></div>
+    <div>Vampire: The Masquerade &mdash; Лист Персонажа</div>
+    <div style="margin-top:.5rem;color:var(--gold-dim);font-size:.75rem">Клан Джованни &middot; Некромантия &middot; Путь Костей</div>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+window.addEventListener('load',()=>{setTimeout(()=>{document.getElementById('loader').classList.add('hidden');setTimeout(()=>{document.getElementById('hero').classList.add('visible')},300)},2800)});
+
+(function(){
+  const c=document.getElementById('particles-canvas'),ctx=c.getContext('2d');let ps=[];
+  function rz(){c.width=innerWidth;c.height=innerHeight}rz();addEventListener('resize',rz);
+  for(let i=0;i<40;i++)ps.push({x:Math.random()*c.width,y:Math.random()*c.height,sz:Math.random()*1.8+.3,vy:-(Math.random()*.25+.05),vx:(Math.random()-.5)*.15,op:Math.random()*.3+.05,fs:Math.random()*.01+.005,fo:Math.random()*Math.PI*2});
+  function anim(){ctx.clearRect(0,0,c.width,c.height);const t=Date.now()*.001;ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.y<-10){p.y=c.height+10;p.x=Math.random()*c.width}if(p.x<-10)p.x=c.width+10;if(p.x>c.width+10)p.x=-10;const a=p.op*(Math.sin(t*p.fs*100+p.fo)*.5+.5);ctx.beginPath();ctx.arc(p.x,p.y,Math.max(.1,p.sz),0,Math.PI*2);ctx.fillStyle='rgba(180,160,130,'+a.toFixed(3)+')';ctx.fill()});requestAnimationFrame(anim)}anim()
+})();
+
+const tabBtns=document.querySelectorAll('.tab-btn'),tabPanels=document.querySelectorAll('.tab-panel');
+tabBtns.forEach(btn=>{btn.addEventListener('click',()=>{const t=btn.dataset.tab;tabBtns.forEach(b=>{b.classList.remove('active');b.setAttribute('aria-selected','false')});btn.classList.add('active');btn.setAttribute('aria-selected','true');tabPanels.forEach(p=>{p.classList.remove('visible');setTimeout(()=>p.classList.remove('active'),300)});const tp=document.getElementById('tab-'+t);setTimeout(()=>{tp.classList.add('active');tp.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>{tp.classList.add('visible');animatePathBars();animateAttrDots()},50)},350)})});
+
+function animatePathBars(){document.querySelectorAll('.path-fill').forEach(b=>{const w=b.dataset.width;b.style.width='0%';setTimeout(()=>b.style.width=w+'%',100)})}
+
+function renderAttrDots(){document.querySelectorAll('.attr-dots').forEach(c=>{const v=parseInt(c.dataset.val)||0,m=parseInt(c.dataset.max)||5;c.innerHTML='';for(let i=0;i<m;i++){const d=document.createElement('span');d.className='attr-dot '+(i<v?'filled':'empty');c.appendChild(d)}})}renderAttrDots();
+
+function animateAttrDots(){document.querySelectorAll('.attr-dot.filled').forEach((d,i)=>{d.style.opacity='0';d.style.transform='scale(0)';setTimeout(()=>{d.style.transition='all .3s ease';d.style.opacity='1';d.style.transform='scale(1)'},i*50)})}
+
+function toggleDiscipline(h){h.closest('.discipline-card').classList.toggle('open')}
+function toggleChapter(h){h.closest('.chapter-block').classList.toggle('open')}
+
+function rollDice(pool,btn){
+  const rc=btn.nextElementSibling;rc.innerHTML='';
+  const diff=6;let suc=0,bot=0;const res=[];
+  for(let i=0;i<pool;i++){const r=Math.floor(Math.random()*10)+1;res.push(r);if(r===1)bot++;else if(r>=diff)suc++}
+  let out='';if(suc===0&&bot>0)out='Катастрофа! '+bot+' провал(а)';else if(suc===0)out='Провал';else out=suc+' успех(ов)';
+  res.forEach((r,i)=>{setTimeout(()=>{const d=document.createElement('span');d.className='dice-single '+(r>=diff?'success':'fail');d.textContent=r;d.style.animationDelay=i*.08+'s';rc.appendChild(d);if(i===res.length-1)setTimeout(()=>{const s=document.createElement('div');s.className='dice-summary';s.textContent=out;rc.appendChild(s)},200)},i*80)})
+}
+
+setTimeout(()=>{const fp=document.querySelector('.tab-panel.active');if(fp){fp.classList.add('visible');animatePathBars()}},3500);
+
+document.querySelector('.tab-nav').addEventListener('keydown',e=>{const bs=Array.from(tabBtns),cur=bs.findIndex(b=>b.classList.contains('active'));let n=cur;if(e.key==='ArrowRight')n=(cur+1)%bs.length;else if(e.key==='ArrowLeft')n=(cur-1+bs.length)%bs.length;else return;e.preventDefault();bs[n].click();bs[n].focus()});
+
+document.addEventListener('mousemove',e=>{const h=document.getElementById('hero');if(!h)return;const x=(e.clientX/innerWidth-.5)*6,y=(e.clientY/innerHeight-.5)*6;const p=h.querySelector('.portrait-frame');if(p)p.style.transform='translate('+x+'px,'+y+'px)'});
+</script>
+
+<script>
+const bgMusic = document.getElementById('bgMusic');
+
+const playPauseBtn = document.getElementById('playPauseBtn');
+const seekBar = document.getElementById('seekBar');
+const volumeBar = document.getElementById('volumeBar');
+const currentTimeText = document.getElementById('currentTime');
+const durationText = document.getElementById('duration');
+
+let musicStarted = false;
+
+function formatTime(seconds){
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return m + ":" + (s < 10 ? "0" : "") + s;
+}
+
+function startMusic() {
+    if (musicStarted) return;
+
+    bgMusic.volume = 0.5;
+
+    bgMusic.play()
+    .then(() => {
+        musicStarted = true;
+        playPauseBtn.innerHTML =
+        '<i class="fa-solid fa-pause"></i>';
+    })
+    .catch(err => console.log(err));
+}
+
+document.addEventListener('click', startMusic, { once:true });
+document.addEventListener('keydown', startMusic, { once:true });
+document.addEventListener('touchstart', startMusic, { once:true });
+
+playPauseBtn.addEventListener('click', () => {
+
+    if(bgMusic.paused){
+        bgMusic.play();
+        playPauseBtn.innerHTML =
+        '<i class="fa-solid fa-pause"></i>';
+    }else{
+        bgMusic.pause();
+        playPauseBtn.innerHTML =
+        '<i class="fa-solid fa-play"></i>';
+    }
+
+});
+
+bgMusic.addEventListener('loadedmetadata', () => {
+
+    durationText.textContent =
+    formatTime(bgMusic.duration);
+
+});
+
+bgMusic.addEventListener('timeupdate', () => {
+
+    const progress =
+    (bgMusic.currentTime / bgMusic.duration) * 100;
+
+    seekBar.value = progress || 0;
+
+    currentTimeText.textContent =
+    formatTime(bgMusic.currentTime);
+
+});
+
+seekBar.addEventListener('input', () => {
+
+    bgMusic.currentTime =
+    (seekBar.value / 100) * bgMusic.duration;
+
+});
+
+volumeBar.addEventListener('input', () => {
+
+    bgMusic.volume = volumeBar.value / 100;
+
+});
+</script>
+
+</body>
+</html>
